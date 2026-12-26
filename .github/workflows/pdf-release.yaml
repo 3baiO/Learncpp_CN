@@ -1,0 +1,75 @@
+name: Publish LearnCpp PDF release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pdf-releases
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      pages: ${{ steps.print.outputs.pages }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Render the course locally for printing
+        run: npm run build
+      - name: Generate and check the PDF
+        id: print
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk poppler-utils
+          npm run pdf
+          pdf=output/pdf/LearnCpp-CN.pdf
+          pages=$(LC_ALL=C pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')
+          test "$pages" -gt 1
+          pdftotext -f 1 -l 1 "$pdf" - | grep 'LearnCpp'
+          echo "pages=$pages" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: course-pdf
+          path: output/pdf/LearnCpp-CN.pdf
+          if-no-files-found: error
+          retention-days: 1
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: course-pdf
+      - name: Publish the versioned PDF on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PAGES: ${{ needs.build.outputs.pages }}
+        run: |
+          tag="pdf-${GITHUB_RUN_NUMBER}"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" LearnCpp-CN.pdf \
+              --target "$GITHUB_SHA" --latest \
+              --title "LearnCpp 中文版 · PDF #${GITHUB_RUN_NUMBER}" \
+              --notes "共 ${PAGES} 页，基于提交 ${GITHUB_SHA} 生成。请在 Assets 中下载 LearnCpp-CN.pdf。未译课程保留英文，部分插图需联网查看。"
+          fi
+          url=$(gh release view "$tag" --json assets --jq '.assets[] | select(.name=="LearnCpp-CN.pdf") | .url')
+          test -n "$url"
+          echo "[LearnCpp PDF]($url) · $PAGES pages · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs"
+import { mkdirSync, readFileSync, readdirSync } from "node:fs"
 import { chromium } from "playwright-core"
 
 // Use the rendered MOC as the single source of ordering and lesson URLs.
@@ -125,8 +125,9 @@ try {
   }
 
   console.log(`Printing ${chapters.length} chapters, ${slugs.length} lessons`)
+  mkdirSync("output/pdf", { recursive: true })
   await page.pdf({
-    path: "public/LearnCpp-CN.pdf",
+    path: "output/pdf/LearnCpp-CN.pdf",
     format: "A4",
     margin: { top: "17mm", bottom: "19mm", left: "18mm", right: "18mm" },
     printBackground: true,
