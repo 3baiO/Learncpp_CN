@@ -1,54 +1,56 @@
 ---
-title: 5-4-the-as-if-rule-and-compile-time-optimization
+title: 5.4 - as-if 规则和编译时优化
 aliases:
-  - 5-4-the-as-if-rule-and-compile-time-optimization
-origin: 
-origin_title: 5-4-the-as-if-rule-and-compile-time-optimization
+  - 5.4 - as-if 规则和编译时优化
+origin: /the-as-if-rule-and-compile-time-optimization/
+origin_title: 5.4 — The as-if rule and compile-time optimization
 time: 2025-04-01
-type: translation-under-construction
+type: translation
 tags:
 ---
-# 5.4 — The as-if rule and compile-time optimization
 
-Introduction to optimization
+> [!note] "Key Takeaway"
+> - 根据 as-if 规则，只要不改变程序的可观察行为，编译器就可以对程序做各种优化。拷贝省略是一个例外。
+> - 对于 `int x { 3 + 4 };`，编译器可以先把 `3 + 4` 算成 `7`（常量折叠）。如果 `x` 的值始终不变，就可以在读取 `x` 的地方直接用 `7`（常量传播），再删去不再需要的 `x` 的定义（死代码消除）。
+> - 将值不会改变的变量声明为 `const`，有助于编译器进行优化。
+> - 优化可能让编译后的代码很难与源代码一一对应，所以调试版本通常会关闭优化。
+> - 即使编译器能在编译时算出某个表达式的值，该表达式也未必符合 C++ 标准对[[constant expression|常量表达式]]的要求。
 
-In programming, **optimization** is the process of modifying software to make it work more efficiently (e.g. to run faster, or use fewer resources). Optimization can have a huge impact on the overall performance level of an application.
+## 优化简介
 
-Some types of optimization are typically done by hand. A program called a **profiler** can be used to see how long various parts of the program are taking to run, and which are impacting overall performance. The programmer can then look for ways to alleviate those performance issues. Because hand-optimization is slow, programmers typically focuses on making high-level improvements that will have a large impact (such as choosing more performant algorithms, optimizing data storage and access, reducing resource utilization, parallelizing tasks, etc…)
+在编程中，**优化**（optimization）是指通过修改软件来提高它的运行效率，例如让它运行得更快，或占用更少的资源。优化对应用程序整体性能的影响可能非常大。
 
-Other kinds of optimization can be performed automatically. A program that optimizes another program is called an **optimizer**. Optimizers typically work at a low-level, looking for ways to improve statements or expressions by rewriting, reordering, or eliminating them. For example, when you write `i = i * 2;`, the optimizer might rewrite this as `i *= 2;`, `i += i;`, or `i <<= 1;`. For integral values, all of these produce the same result, but one might be faster than the others on a given architecture. A programmer would probably not know which is the most performant choice (and the answer might vary based on architecture), but an optimizer for a given system would. Individual low-level optimizations may only yield small performance gains, but their cumulative effect can result in a significant performance improvement overall.
+有些优化通常要由程序员手动完成。借助一种叫作**性能分析器**（profiler）的程序，我们可以查看程序各个部分的运行耗时，找出哪些部分影响了整体性能。接下来，程序员就可以设法解决这些性能问题。由于手动优化很费时间，程序员通常会从程序设计入手，优先做那些能显著提升性能的改进，例如选用效率更高的算法、优化数据的存储和访问方式、减少资源占用、让多个任务并行执行等。
 
-Modern C++ compilers are optimizing compilers, meaning they are capable of automatically optimizing your programs as part of the compilation process. Just like the preprocessor, these optimizations do not modify your source code files -- rather, they are applied transparently as part of the compilation process.
+还有一些优化可以自动完成。用来优化其他程序的程序称为**优化器**（optimizer）。优化器通常从底层入手，尝试改写[[statement|语句]]或表达式、调整它们的顺序，或干脆将它们删掉。例如，你写的是 `i = i * 2;`，优化器可能会把它改写成 `i *= 2;`、`i += i;` 或 `i <<= 1;`。对于整型值，这几种写法得到的结果相同，但在某种特定的硬件架构上，其中一种写法可能比其他几种更快。程序员很可能不知道哪种写法最快（换个架构，答案可能就变了），而为特定系统设计的优化器却知道。单看每一项底层优化，性能可能只提高了一点点，但这些优化累积起来，就可能让程序的整体性能有显著提升。
 
-Key insight
+现代 C++ [[compiler|编译器]]都是优化编译器，也就是说，它们能在编译过程中自动优化你的程序。与[[preprocessor|预处理器]]一样，编译器在进行这些优化时不会改动你的源代码文件。整个过程都在编译时自动完成，你无须干预。
 
-Optimizing compilers allow programmers to focus on writing code that is readable and maintainable without sacrificing performance.
+> [!tldr] "关键信息"
+> 有了优化编译器，程序员就可以专心编写便于阅读和维护的代码，同时又能兼顾性能。
 
-Because optimization involves some tradeoffs (we’ll discuss this at the bottom of the lesson), compilers typically support multiple optimization levels that determine whether they optimize, how aggressively they optimize, and what kind of optimizations they prioritize (e.g. speed vs size).
+由于优化需要做一些取舍（本节课的末尾会讨论这一点），编译器通常提供多个优化级别。优化级别决定了是否进行优化、优化的力度有多大，以及优先做哪一类优化（例如，优先提高运行速度，还是优先减小可执行文件的体积）。
 
-Most compilers default to no optimization, so if you’re using a command-line compiler, you’ll need to enable optimization yourself. If you’re using an IDE, the IDE will likely automatically configure release builds to enable optimization and debug builds to disable optimization.
+大多数编译器默认关闭优化。如果你在命令行中使用编译器，就需要自己开启优化。如果你使用的是 IDE，那么 IDE 很可能会在构建发布版本（Release）时自动开启优化，在构建调试版本（Debug）时关闭优化。
 
-For gcc and Clang users
+> [!info] "写给 GCC 和 Clang 用户"
+> 关于如何开启优化，请参阅[[0-9-configuring-your-compiler-build-configurations|0.9 - 配置编译器：构建配置]]。
 
-See [0.9 -- Configuring your compiler: Build configurations](https://www.learncpp.com/cpp-tutorial/configuring-your-compiler-build-configurations/) for information on how to enable optimization.
+## as-if 规则
 
-The as-if rule
+在 C++ 中，编译器有很大的自由来优化程序。根据 **as-if 规则**（如同规则），只要不改变程序的“可观察行为”，编译器就可以对程序做任何改动，以生成效率更高的代码。
 
-In C++, compilers are given a lot of leeway to optimize programs. The **as-if rule** says that the compiler can modify a program however it likes in order to produce more optimized code, so long as those modifications do not affect a program’s “observable behavior”.
+> [!info] "扩展阅读"
+> as-if 规则有一个值得注意的例外。在某些情况下，编译器可以省略对[[copy-constructor|拷贝构造函数]]或[[move-constructor|移动构造函数]]的多余调用，即使这些构造函数有可观察行为。这就是拷贝省略。我们会在 [14.15 - 类的初始化和拷贝省略](https://www.learncpp.com/cpp-tutorial/class-initialization-and-copy-elision/) 中讨论这个话题。本地译文可参阅[[14-14-the-copy-constructor#拷贝构造函数可能会被省略|拷贝构造函数可能会被省略]]。
 
-For advanced readers
+现代编译器会用多种不同的技术来有效地优化程序。具体能用上哪些技术，取决于程序本身以及编译器和优化器的水平。
 
-There is one notable exception to the as-if rule: unnecessary calls to a copy (or move) constructor can be elided (omitted) even if those constructors have observable behavior. We cover this topic in lesson [14.15 -- Class initialization and copy elision](https://www.learncpp.com/cpp-tutorial/class-initialization-and-copy-elision/).
+> [!info] "相关内容"
+> [维基百科](https://en.wikipedia.org/wiki/Optimizing_compiler#Specific_techniques)列出了编译器所用的各种具体优化技术。
 
-Modern compilers employ a variety of different techniques in order to optimize a program effectively. Which techniques can be applied depends on the program and the quality of the compiler and optimizer.
+## 有什么地方可以优化？
 
-Related content
-
-[Wikipedia](https://en.wikipedia.org/wiki/Optimizing_compiler#Specific_techniques) has list of specific techniques that compilers use.
-
-An optimization opportunity
-
-Consider the following short program:
+考虑下面这个简短的程序。
 
 ```cpp
 #include <iostream>
@@ -62,34 +64,33 @@ int main()
 }
 ```
 
-The output is straightforward:
+输出结果很容易看出来。
 
 ```cpp
 7
 
 ```
 
-However, there’s an interesting optimization possibility hidden within.
+不过，这个程序里还藏着一个有趣的优化机会。
 
-If this program were compiled exactly as it was written (with no optimizations), the compiler would generate an executable that calculates the result of `3 + 4` at runtime (when the program is run). If the program were executed a million times, `3 + 4` would be evaluated a million times, and the resulting value of `7` produced a million times.
+假设编译器完全按我们写的代码来编译这个程序，不做任何优化。那么，生成的可执行文件就会在[[runtime|运行时]]（也就是程序运行的时候）计算 `3 + 4` 的结果。如果程序运行 100 万次，表达式 `3 + 4` 就会被求值 100 万次，每次得到的结果都是 `7`。
 
-Because the result of `3 + 4` never changes (it is always `7`), re-calculating this result every time the program is run is wasteful.
+既然 `3 + 4` 的结果永远都是 `7`，每次运行程序时都重新算一遍，岂不是很浪费？
 
-Compile-time evaluation
+## 编译时求值
 
-Modern C++ compilers are capable of fully or partially evaluating certain expressions at compile-time (rather than at runtime). When the compiler fully or partially evaluates an expression at compile-time, this is called **compile-time evaluation**.
+对于某些表达式，现代 C++ 编译器可以在[[compile-time|编译时]]就完成全部或部分求值，无须把这些计算留到运行时。编译器在编译时对表达式进行全部或部分求值的过程称为**编译时求值**（compile-time evaluation）。
 
-Key insight
+> [!tldr] "关键信息"
+> 通过编译时求值，编译器可以在编译时就完成原本要到运行时才做的工作。由于程序运行时无须再对这些表达式求值，生成的可执行文件体积更小、运行起来也更快，代价是编译时间稍长一些。
 
-Compile-time evaluation allows the compiler to do work at compile-time that would otherwise be done at runtime. Because such expressions no longer need to be evaluated at runtime, the resulting executables are faster and smaller (at the cost of slightly slower compilation times).
+为了说明编译时求值有什么用，本节课我们先来看看几种用到它的简单优化技术。后面几节课中，我们还会继续讨论编译时求值。
 
-For illustrative purposes, in this lesson we will look at some simple optimization techniques that make use of compile-time evaluation. Then, we’ll continue our discussion of compile-time evaluation in subsequent lessons.
+## 常量折叠
 
-Constant folding
+最早出现的编译时求值方式之一叫作**常量折叠**（constant folding）。如果一个表达式的[[operands|操作数]]都是[[literals|字面量]]，编译器就可以用表达式的求值结果来替换整个表达式。采用常量折叠时，编译器会发现 `3 + 4` 的两个操作数都是常量，于是就用结果 `7` 替换这个表达式。
 
-One of the original forms of compile-time evaluation is called “constant folding”. **Constant folding** is an optimization technique where the compiler replaces expressions that have literal operands with the result of the expression. Using constant folding, the compiler would recognize that the expression `3 + 4` has constant operands, and then replace the expression with the result `7`.
-
-The result would be equivalent to the following:
+这样一来，程序就相当于下面这段代码。
 
 ```cpp
 #include <iostream>
@@ -103,9 +104,9 @@ int main()
 }
 ```
 
-This program produces the same output (`7`) as the prior version, but the resulting executable no longer needs to spend CPU cycles calculating `3 + 4` at runtime!
+这个程序的输出和之前一样，都是 `7`。不过，生成的可执行文件在运行时再也不用花费 CPU 周期来计算 `3 + 4` 了！
 
-Constant folding can also be applied to subexpressions, even when the full expression must execute at runtime.
+即使整个表达式必须在运行时求值，编译器也可以对子表达式进行常量折叠。
 
 ```cpp
 #include <iostream>
@@ -118,11 +119,11 @@ int main()
 }
 ```
 
-In the above example, `3 + 4` is a subexpression of the full expression `std::cout << 3 + 4 << '\n';`. The compiler can optimize this to `std::cout << 7 << '\n';`.
+在上面的例子中，`3 + 4` 是完整表达式 `std::cout << 3 + 4 << '\n';` 的一个子表达式。编译器可以把这条语句优化为 `std::cout << 7 << '\n';`。
 
-Constant propagation
+## 常量传播
 
-The following program contains another optimization opportunity:
+下面这个程序还有一处可以优化的地方。
 
 ```cpp
 #include <iostream>
@@ -136,11 +137,11 @@ int main()
 }
 ```
 
-When `x` is initialized, the value `7` will be stored in the memory allocated for `x`. Then on the next line, the program will go out to memory again to fetch the value `7` so it can be printed. This requires two memory access operations (one to store the value, and one to fetch it).
+初始化 `x` 时，程序会把值 `7` 存入为 `x` 分配的内存中。紧接着，为了打印这个值，程序在下一行又要从内存中把 `7` 读出来。这样就需要访问两次内存，一次写入，一次读取。
 
-**Constant propagation** is an optimization technique where the compiler replaces variables known to have constant values with their values. Using constant propagation, the compiler would realize that `x` always has the constant value `7`, and replace any use of variable `x` with the value `7`.
+如果编译器知道某个变量的值始终不变，就可以在用到这个变量的地方直接填入它的值。这种优化技术称为**常量传播**（constant propagation）。在上面的例子中，编译器会发现 `x` 的值始终是 `7`，于是就把用到 `x` 的地方都替换成 `7`。
 
-The result would be equivalent to the following:
+这样一来，程序就相当于下面这段代码。
 
 ```cpp
 #include <iostream>
@@ -154,9 +155,9 @@ int main()
 }
 ```
 
-This removes the need for the program to go out to memory to fetch the value of `x`.
+现在，程序无须再从内存中读取 `x` 的值了。
 
-Constant propagation may produce a result that can then be optimized by constant folding:
+有时，常量传播之后还可以接着做常量折叠。考虑下面的程序。
 
 ```cpp
 #include <iostream>
@@ -171,13 +172,13 @@ int main()
 }
 ```
 
-In this example, constant propagation would transform `x + y` into `7 + 3`, which can then be constant folded into the value `10`.
+在这个例子中，常量传播会把 `x + y` 变为 `7 + 3`，接着常量折叠又可以把 `7 + 3` 替换成 `10`。
 
-Dead code elimination
+## 死代码消除
 
-**Dead code elimination** is an optimization technique where the compiler removes code that may be executed but has no effect on the program’s behavior.
+有些代码虽然可能会执行，却对程序的行为没有任何影响。编译器会把这类代码删掉，这种优化技术称为**死代码消除**（dead code elimination）。
 
-Back to a prior example:
+我们再来看看之前的一个例子。
 
 ```cpp
 #include <iostream>
@@ -191,9 +192,9 @@ int main()
 }
 ```
 
-In this program, variable `x` is defined and initialized, but it is never used anywhere, so it has no effect on the program’s behavior. Dead code elimination would remove the definition of `x`.
+在这个程序中，我们定义并初始化了变量 `x`，但之后没有任何地方用到它，所以它对程序的行为没有影响。进行死代码消除时，编译器就会删去 `x` 的定义。
 
-The result would be equivalent to the following:
+这样一来，程序就相当于下面这段代码。
 
 ```cpp
 #include <iostream>
@@ -206,15 +207,15 @@ int main()
 }
 ```
 
-When a variable is removed from a program because it is no longer needed, we say the variable has been **optimized out** (or **optimized away**).
+当编译器从程序中删去一个不再需要的变量时，我们就说这个变量被**优化掉**了（optimized out 或 optimized away）。
 
-Compared to the original version, this optimized version no longer requires runtime calculation expression `3 + 4`, nor does it require two memory access operations (one to initialize variable `x` and one to read the value from `x`). This means the program will be both smaller and faster.
+和最初的版本相比，优化后的程序在运行时既无须计算表达式 `3 + 4`，又省去了两次内存访问（一次用来初始化变量 `x`，一次用来读取 `x` 的值）。这样一来，程序的体积更小，运行起来也更快了。
 
-Const variables are easier to optimize
+## `const` 变量更容易优化
 
-In some cases, there are simple things we can do to help the compiler optimize more effectively.
+有时候，我们只需做一些简单的改动，就能帮助编译器更有效地优化程序。
 
-Constant propagation can be challenging for the compiler. In the section on constant propagation, we offered this example:
+对编译器来说，常量传播有时并不容易。前面介绍常量传播时，我们举过这样一个例子。
 
 ```cpp
 #include <iostream>
@@ -228,9 +229,9 @@ int main()
 }
 ```
 
-Since `x` is defined as a non-const variable, in order to apply this optimization, the compiler must realize that the value of `x` actually doesn’t change (even though it could). Whether the compiler is capable of doing so comes down to how complex the program is and how sophisticated the compiler’s optimization routines are.
+我们把 `x` 定义成了一个非 `const` 变量。编译器要想进行常量传播，就得看出 `x` 的值虽然可以改变，但实际上一直没变。编译器能否看出这一点，取决于程序有多复杂，以及编译器的优化能力有多强。
 
-We can help the compiler optimize more effectively by using constant variables wherever possible. For example:
+只要条件允许，我们就可以把变量定义为 `const`，帮助编译器更有效地优化程序。例如，前面的例子可以这样写。
 
 ```cpp
 #include <iostream>
@@ -244,43 +245,41 @@ int main()
 }
 ```
 
-Because `x` is now const, the compiler has a guarantee that `x` can’t be changed after initialization. This makes it more likely the compiler will apply constant propagation, and then optimize the variable out entirely.
+现在 `x` 是 `const` 变量，编译器可以确信，一旦初始化，`x` 的值就不会再改变。这样，编译器就更有可能进行常量传播，进而把变量 `x` 整个优化掉。
 
-Key insight
+> [!tldr] "关键信息"
+> 使用 `const` 变量有助于编译器更有效地优化程序。
 
-Using const variables can help the compiler optimize more effectively.
+## 优化可能会让程序更难调试
 
-Optimization can make programs harder to debug
+既然优化能让程序运行得更快，为什么默认不开启优化呢？
 
-If optimization makes our programs faster, why isn’t it turned on by default?
+编译器优化程序时，可能会调整变量、表达式、语句和函数调用的顺序，也可能会修改、替换它们，甚至将它们完全删掉。这些改动会让我们很难有效地调试程序。
 
-When the compiler optimizes a program, the result is that variables, expressions, statements, and function calls may be rearranged, modified, replaced, or removed entirely. Such changes can make it hard to debug a program effectively.
+在运行时，如果编译后的代码已经很难与源代码对应起来，调试就会变得很困难。例如，如果你试图监控一个已经被优化掉的变量，调试器就找不到这个变量。如果你试图单步进入一个已经被优化掉的函数，调试器就会直接跳过它。所以，如果你在调试代码时发现调试器的行为很奇怪，最可能的原因就在这里。
 
-At runtime, it can be hard to debug compiled code that no longer correlates very well with the original source code. For example, if you try to watch a variable that has been optimized out, the debugger won’t be able to locate the variable. If you try to step into a function that has been optimized away, the debugger will simply skip over it. So if you are debugging your code and the debugger is behaving strangely, this is the most likely reason.
+在编译时，我们很难看清编译器究竟在做什么，能帮上忙的工具也很少。如果编译器用一个值替换了某个变量或表达式，而这个值又是错的，我们该从何处着手调试呢？这至今仍是个难题。
 
-At compile-time, we have little visibility and few tools to help us understand what the compiler is even doing. If a variable or expression is replaced with a value, and that value is wrong, how do we even go about debugging the issue? This is an ongoing challenge.
+为了尽量减少这类问题，构建调试版本时通常会关闭优化，让编译后的代码和源代码尽可能地对应起来。
 
-To help minimize such issues, debug builds will typically leave optimizations turned off, so that the compiled code will more closely match the source code.
+> [!info] "作者注"
+> 编译时调试还有很大的发展空间。截至 C++23，已有多份提案（例如[这份提案](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2758r1.html)）在审议中。它们如果获批，就会在未来的 C++ 标准中为这门语言增添有助于编译时调试的功能。
 
-Author’s note
+## 术语辨析：编译时常量和运行时常量
 
-Compile-time debugging is an underdeveloped area. As of C++23, there are a number of papers under consideration for future language standards (such as [this one](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2758r1.html)) that (if approved) will add capabilities to the language that will help.
+有时，人们会把 C++ 中的常量非正式地分为两类。
 
-Nomenclature: Compile-time constants vs runtime constants
+**编译时常量**（compile-time constant）指在编译时就已知其值的常量。以下都属于编译时常量。
 
-Constants in C++ are sometimes divided into two informal categories.
+- 字面量。
+- [[initializer|初始化值]]为编译时常量的常量对象。
 
-A **compile-time constant** is a constant whose value is known at compile-time. Examples include:
+**运行时常量**（runtime constant）指在运行时确定其值的常量。以下都属于运行时常量。
 
-- Literals.
-- Constant objects whose initializers are compile-time constants.
+- 声明为 `const` 的函数[[parameters|形参]]。
+- 初始化值为非常量或运行时常量的常量对象。
 
-A **runtime constant** is a constant whose value is determined in a runtime context. Examples include:
-
-- Constant function parameters.
-- Constant objects whose initializers are non-constants or runtime constants.
-
-For example:
+我们来看一个例子。
 
 ```cpp
 #include <iostream>
@@ -315,13 +314,12 @@ int main()
 }
 ```
 
-Although you will encounter these terms out in the wild, in C++ these definitions are not all that useful:
+虽然你在其他地方也会见到这两个术语，但在 C++ 中，这样划分常量并没有多大用处。
 
-- Some runtime constants (and even non-constants) can be evaluated at compile-time for optimization purposes (under the as-if rule).
-- Some compile-time constants (e.g. `const double d { 1.2 };`) cannot be used in compile-time features (as defined by the language standard). We’ll discuss this more in lesson [5.5 -- Constant expressions](https://www.learncpp.com/cpp-tutorial/constant-expressions/).
+- 根据 as-if 规则，为了优化程序，编译器可以在编译时对某些运行时常量（甚至是非常量）求值。
+- 有些编译时常量（例如 `const double d { 1.2 };` 中的 `d`）却无法用于 C++ 标准规定的某些编译时特性。我们会在[[5-5-constant-expressions|5.5 - 常量表达式]]中进一步讨论这一点。
 
-For this reason, we recommend avoiding these terms. We’ll discuss the nomenclature that you should use instead in the next lesson.
+因此，我们建议避免使用这两个术语。下一节课，我们会讨论应该用哪些术语来代替它们。
 
-Author’s note
-
-We are in the process of phasing these terms out of future articles.
+> [!info] "作者注"
+> 我们正在修改后续文章，逐步停用这两个术语。

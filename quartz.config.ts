@@ -11,7 +11,9 @@ const config: QuartzConfig = {
       provider: "plausible",
     },
     locale: "en-US",
-    baseUrl: "https://hanxiaomax.github.io/Learncpp_CN/",
+    baseUrl: (process.env.PAGES_URL || "https://3baio.github.io/Learncpp_CN")
+      .replace(/^https?:\/\//, "")
+      .replace(/\/$/, ""),
     ignorePatterns: ["private", "Templates", ".obsidian"],
     defaultDateType: "created",
     generateSocialImages: false,

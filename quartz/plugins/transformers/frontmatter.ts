@@ -43,19 +43,24 @@ function coerceToArray(input: string | string[]): string[] | undefined {
     .map((tag: string | number) => tag.toString())
 }
 
+// Lesson aliases and tags can contain C++ tokens like std::string and operator<<.
+function outputName(name: string) {
+  return process.platform === "win32" ? name.replace(/[<>:"|?*]/g, "-") : name
+}
+
 export function getAliasSlugs(aliases: string[], argv: Argv, file: VFile): FullSlug[] {
   const dir = path.posix.relative(argv.directory, path.dirname(file.data.filePath!))
-  const slugs: FullSlug[] = aliases.map(
-    (alias) => path.posix.join(dir, slugifyFilePath(alias as FilePath)) as FullSlug,
+  const slugs: FullSlug[] = aliases.map((alias) =>
+    slugifyFilePath(path.posix.join(dir, outputName(alias)) as FilePath),
   )
   const permalink = file.data.frontmatter?.permalink
   if (typeof permalink === "string") {
     slugs.push(permalink as FullSlug)
   }
-  // fix any slugs that have trailing slash
-  return slugs.map((slug) =>
-    slug.endsWith("/") ? (joinSegments(slug, "index") as FullSlug) : slug,
-  )
+  // A placeholder alias equal to its own filename makes shortest links ambiguous.
+  return slugs
+    .filter((slug) => slug !== file.data.slug)
+    .map((slug) => (slug.endsWith("/") ? (joinSegments(slug, "index") as FullSlug) : slug))
 }
 
 export const FrontMatter: QuartzTransformerPlugin<Partial<Options>> = (userOpts) => {
@@ -83,7 +88,7 @@ export const FrontMatter: QuartzTransformerPlugin<Partial<Options>> = (userOpts)
             }
 
             const tags = coerceToArray(coalesceAliases(data, ["tags", "tag"]))
-            if (tags) data.tags = [...new Set(tags.map((tag: string) => slugTag(tag)))]
+            if (tags) data.tags = [...new Set(tags.map((tag: string) => slugTag(outputName(tag))))]
 
             const aliases = coerceToArray(coalesceAliases(data, ["aliases", "alias"]))
             if (aliases) {

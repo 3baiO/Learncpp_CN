@@ -19,6 +19,7 @@
     "test": "tsx ./quartz/util/path.test.ts && tsx ./quartz/depgraph.test.ts",
     "profile": "0x -D prof ./quartz/bootstrap-cli.mjs build --concurrency=1",
     "dev": "npx quartz build --serve --port 8080 --baseDir Learncpp_CN",
+    "pdf": "node scripts/book.mjs",
     "build": "npx quartz build"
   },
   "engines": {
@@ -110,6 +111,7 @@
     "@types/ws": "^8.5.14",
     "@types/yargs": "^17.0.33",
     "esbuild": "^0.25.0",
+    "playwright-core": "1.56.1",
     "prettier": "^3.5.3",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2"

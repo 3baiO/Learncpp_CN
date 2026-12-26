@@ -81,7 +81,7 @@
 - [[5-1-Const-variables-and-symbolic-constants|5.1 - const 变量和符号常量]]
 - [[5-2-Literals|5.2 - 字面量]]
 - [[5-3-Numeral-systems-decimal-binary-hexadecimal-and-octal|5.3 - 数值系统（十进制、二进制、十六进制和八进制）]]
-- [ ] [[5-4-the-as-if-rule-and-compile-time-optimization|5-4-the-as-if-rule-and-compile-time-optimization]]
+- [[5-4-the-as-if-rule-and-compile-time-optimization|5.4 - as-if 规则和编译时优化]]
 - [ ] [[5-5-constant-expressions|5-5-constant-expressions]]
 - [ ] [[5-6-constexpr-variables|5-6-constexpr-variables]]
 - [[5-7-an-introduction-to-std-string|5.7 - std::string 简介]]
