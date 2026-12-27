@@ -31,8 +31,7 @@ try {
       <h1>LearnCpp 中文版</h1>
       <p>点击章名跳转。课程按站点目录编排，部分课程仍保留英文，插图可点击在线查看。</p>
       <nav></nav>
-      <p>英文原作　<a href="https://www.learncpp.com/">Alex · LearnCpp.com</a>　 /　
-      <a href="https://github.com/hanxiaomax/Learncpp_CN">中文翻译项目</a>　 /　 <a href="${site}">在线阅读</a></p>
+      <p>英文原作　<a href="https://www.learncpp.com/">Alex · LearnCpp.com</a>　 /　 <a href="${site}">在线阅读</a></p>
     </header></body></html>`)
   await page.addStyleTag({ path: "scripts/book.css" })
 

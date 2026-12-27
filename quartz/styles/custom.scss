@@ -55,6 +55,31 @@
 
 
 
+// Course navigation
+body[data-slug="index"] .content-meta {
+  display: none;
+}
+
+article.course-index > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.35rem 1.5rem;
+  list-style: none;
+  padding: 0;
+
+  & > li {
+    margin: 0;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--lightgray);
+  }
+
+  & a.internal {
+    display: block;
+    background: none;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 // Base body styles
 body {
   line-height: 1.8;

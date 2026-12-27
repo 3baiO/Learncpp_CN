@@ -5,6 +5,8 @@
 
 每次推送到 `main` 后，GitHub Actions 分别部署 Quartz 网页站和发布 PDF。PDF 收录当前目录中的课程，尚未翻译的部分保留英文。
 
+课程原文来自 [LearnCpp](https://www.learncpp.com/)，中文译稿基于 [hanxiaomax/Learncpp_CN](https://github.com/hanxiaomax/Learncpp_CN) 及其贡献者的工作。
+
 Documents moved to content folder. if you use obsidian, set `content` directory as your vault.
 
 ## Run locally with [Quartz 4](https://quartz.jzhao.xyz/)

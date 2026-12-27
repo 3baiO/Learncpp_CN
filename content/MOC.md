@@ -1,3 +1,7 @@
+---
+title: 课程目录
+---
+
 ## 0. 简介与入门 🚧
 
 - [ ] [[0-1-introduction-to-these-tutorials|0-1-introduction-to-these-tutorials]]

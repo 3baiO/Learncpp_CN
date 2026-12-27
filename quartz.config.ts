@@ -10,11 +10,11 @@ const config: QuartzConfig = {
     analytics: {
       provider: "plausible",
     },
-    locale: "en-US",
+    locale: "zh-CN",
     baseUrl: (process.env.PAGES_URL || "https://3baio.github.io/Learncpp_CN")
       .replace(/^https?:\/\//, "")
       .replace(/\/$/, ""),
-    ignorePatterns: ["private", "Templates", ".obsidian"],
+    ignorePatterns: ["private", "Templates", ".obsidian", "翻译约定.md"],
     defaultDateType: "created",
     generateSocialImages: false,
     theme: {

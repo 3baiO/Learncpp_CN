@@ -1,3 +1,4 @@
+import type { JSX } from "preact"
 import { QuartzComponentConstructor, QuartzComponent, QuartzComponentProps } from "./types"
 import landingStyle from "./styles/landing.scss"
 import { FullSlug, resolveRelative } from "../util/path"
@@ -288,18 +289,7 @@ export default (() => {
 
     return (
       <div class="content-container">
-        <h1 class="landing-header">欢迎来到 LearnCpp 中文翻译站点</h1>
-        <div class="page-subhead">
-          <a href="https://www.learncpp.com" target="_blank">
-            访问原站
-          </a>
-          <span> • </span>
-          <a href="https://github.com/hanxiaomax/Learncpp_CN" target="_blank">
-            贡献翻译
-          </a>
-          <span> • </span>
-          <a href="/翻译约定">翻译约定</a>
-        </div>
+        <h1 class="landing-header">LearnCpp 中文教程</h1>
 
         <div class="issue-container">
           {folders.map((folder) => {

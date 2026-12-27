@@ -1,32 +1,56 @@
-# LearnCpp 中文翻译站点
+---
+title: LearnCpp 中文教程
+description: C++ 课程目录、章节索引与术语表
+cssclasses: course-index
+---
 
-本站出于学习的目的，对 [https://www.learncpp.com](https://www.learncpp.com) 站点的内容进行了翻译。Learn C++ 是我看到的最基础、最细致也最实际的C++初学者教程。不仅如此，该网站完全免费而且从2007年活跃至今（2022年），希望大家在阅读本中文译本的同时，能够到原网站去看看，通过浏览广告或赞助的方式支持原作者Alex。
+**[[MOC|全部课次]]**　·　**[[词汇表/index|词汇表]]**
 
-此外，由于原课程非常基础，事无巨细地介绍了语言的方方面面，对于有其他语言编程基础的读者来说可能有些啰嗦，因此译者在翻译的过程中，也对每节课的知识点进行了提炼，将每节课中最为精华的部分列在文章开头部分，供此类读者参考。
+## 基础与入门
 
-#### 翻译顺序（按章节）
+- [[00-简介与入门/index|00　简介与入门]]
+- [[01-C++ 基础/index|01　C++ 基础]]
+- [[02-C++ 基础——函数和文件/index|02　函数和文件]]
+- [[03-调试 C++ 程序/index|03　调试 C++ 程序]]
+- [[04-基础数据类型/index|04　基础数据类型]]
+- [[05-常量与字符串/index|05　常量与字符串]]
+- [[06-运算符/index|06　运算符]]
+- [[O-位运算/index|O　位运算]]
 
-- 基础：1、2、4、5、6、8、9、11、21、22、23、7、12
-- 面向对象：13、14、15、16、17、18、19、20
-- 其他：3、M、O、A、B、C
+## 控制流、类型与函数
 
-> [!success] "本项目的优势"
-> 1. 老司机中文精译（废话）
-> 1. 更加美观的排版和渲染效果
-> 2. 无广告
-> 3. 提取了快速记忆点用于复习
-> 4. 通过密集的交叉引用、内部链接和tag，帮助读者更加方便地找到相关内容并建立网状思维
+- [[07-作用域、生命周期和链接/index|07　作用域、生命周期和链接]]
+- [[08-控制流/index|08　控制流]]
+- [[09-错误检测与处理/index|09　错误检测与处理]]
+- [[10-类型转换、类型别名和类型推导/index|10　类型转换、别名和推导]]
+- [[11-函数重载和函数模板/index|11　函数重载和函数模板]]
+- [[F-Constexpr函数/index|F　constexpr 函数]]
+- [[12-复合类型-引用和指针/index|12　引用和指针]]
+- [[13-复合类型-枚举和结构体/index|13　枚举和结构体]]
 
-> [!Warning] "本项目的劣势" 
-> 1. 和原版本在更新速度上存在差异，更新和勘误都是滞后的（废话）
-> 2. 暂未包含每节课的小测验部分
-> 3. 没有包含原文下方的网友讨论内容
+## 类、容器与内存
 
+- [[14-类简介/index|14　类简介]]
+- [[15-深入类/index|15　深入类]]
+- [[16-动态数组Vector/index|16　动态数组 std::vector]]
+- [[17-固定长度数组：stdarray和C风格数组/index|17　std::array 和 C 风格数组]]
+- [[18-迭代器与算法（建设中）/index|18　迭代器与算法]]
+- [[19-动态内存分配（建设中）/index|19　动态内存分配]]
 
-**译者的其他翻译项目：**
+## 进阶主题
 
-| 项目 | Star|
-|---|----|
-|[计算机教育中缺失的一课 - The Missing Semester](https://missing-semester-cn.github.io/) |<img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/missing-semester-cn/missing-semester-cn.github.io?style=social">
-|[awesome-python-cn](http://jobbole.github.io/awesome-python-cn/)|<img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/jobbole/awesome-python-cn?style=social">
-|[awesome-go-cn](https://github.com/jobbole/awesome-go-cn)|<img alt="GitHub Repo stars" src="https://img.shields.io/github/stars/jobbole/awesome-go-cn?style=social">
+- [[20-函数/index|20　函数]]
+- [[21-操作符重载/index|21　运算符重载]]
+- [[22-移动语义和智能指针/index|22　移动语义和智能指针]]
+- [[23-对象关系简介/index|23　对象关系简介]]
+- [[24-继承/index|24　继承]]
+- [[25-虚函数/index|25　虚函数]]
+- [[26-模板和类/index|26　模板和类]]
+- [[27-异常/index|27　异常]]
+- [[28-输入输出/index|28　输入输出]]
+
+## 附录
+
+- [[A-其他话题/index|A　其他话题]]
+- [[B-C++标准更新/index|B　C++ 标准更新]]
+- [[C-The End/index|C　结语]]
